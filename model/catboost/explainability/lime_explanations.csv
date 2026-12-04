@@ -1,0 +1,41 @@
+row,case,rule,weight
+477,Highest-risk prediction,rain_3d_mm > 62.82,0.16987373187590413
+477,Highest-risk prediction,0.11 < rain_3d_to_30d <= 0.19,0.10538915843769671
+477,Highest-risk prediction,0.26 < rain_7d_to_30d <= 0.38,0.07563986370523752
+477,Highest-risk prediction,91.75 < lon <= 93.39,0.061013918759792236
+477,Highest-risk prediction,183.45 < rain_15d_mm <= 306.00,0.04116974873776424
+477,Highest-risk prediction,366.30 < rain_30d_mm <= 592.70,0.03210830838704071
+477,Highest-risk prediction,local_relief_m <= 55.50,0.03145590696454794
+477,Highest-risk prediction,rain_max_1h_mm <= 0.60,0.03009768429201646
+477,Highest-risk prediction,profile_curvature <= -0.00,0.028334651721909698
+477,Highest-risk prediction,25.71 < lat <= 27.08,0.02632405937222553
+451,Lowest-risk prediction,rain_3d_to_30d <= 0.05,-0.1345848069797723
+451,Lowest-risk prediction,rain_3d_mm <= 15.10,-0.09308724095156355
+451,Lowest-risk prediction,rain_7d_to_30d <= 0.18,-0.08152878947539824
+451,Lowest-risk prediction,rain_15d_mm <= 111.75,-0.0744816747787262
+451,Lowest-risk prediction,antecedent_4_30d_mm <= 173.02,-0.071108050369766
+451,Lowest-risk prediction,91.75 < lon <= 93.39,0.05683214650590974
+451,Lowest-risk prediction,rain_7d_mm <= 48.90,-0.0550325428548778
+451,Lowest-risk prediction,rain_30d_mm <= 212.00,-0.04650902546499492
+451,Lowest-risk prediction,soil_moist_7_28cm <= 0.40,-0.038788064468406824
+451,Lowest-risk prediction,doy_sin > 0.52,-0.03585576792552956
+375,Missed landslide (false negative),rain_3d_to_30d <= 0.05,-0.13602086243839043
+375,Missed landslide (false negative),rain_3d_mm <= 15.10,-0.09726077185775234
+375,Missed landslide (false negative),rain_7d_to_30d <= 0.18,-0.07922041627928332
+375,Missed landslide (false negative),antecedent_4_30d_mm <= 173.02,-0.07005917915639819
+375,Missed landslide (false negative),rain_15d_mm <= 111.75,-0.067706615066516
+375,Missed landslide (false negative),lon <= 91.75,0.06401391401311549
+375,Missed landslide (false negative),rain_7d_mm <= 48.90,-0.055637081428322924
+375,Missed landslide (false negative),rain_30d_mm <= 212.00,-0.04299852234765707
+375,Missed landslide (false negative),doy_sin <= -0.74,0.0412857081691913
+375,Missed landslide (false negative),soil_moist_7_28cm <= 0.40,-0.03259661669331458
+205,False alarm (false positive),rain_3d_mm > 62.82,0.16216028590653223
+205,False alarm (false positive),rain_3d_to_30d > 0.19,0.13876700025415545
+205,False alarm (false positive),91.75 < lon <= 93.39,0.06638427377611159
+205,False alarm (false positive),0.26 < rain_7d_to_30d <= 0.38,0.053291143797997154
+205,False alarm (false positive),183.45 < rain_15d_mm <= 306.00,0.04555476341027946
+205,False alarm (false positive),lat > 27.08,-0.04477184467079135
+205,False alarm (false positive),doy_sin <= -0.74,0.04097899400553867
+205,False alarm (false positive),local_relief_m > 108.50,-0.03975333815087784
+205,False alarm (false positive),month > 8.00,0.03759769200525914
+205,False alarm (false positive),0.42 < soil_moist_7_28cm <= 0.48,0.03311581687517934

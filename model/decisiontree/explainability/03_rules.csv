@@ -1,0 +1,12 @@
+leaf_id,rule,predicted_class,p_landslide,n_samples
+19,rain_3d_mm > 63.2500 AND elevation_m <= 2450.0000 AND soil_moist_0_7cm_7d > 0.4820 AND soil_moist_0_7cm_7d > 0.4856,Landslide,1.0,4
+16,rain_3d_mm > 63.2500 AND elevation_m <= 2450.0000 AND soil_moist_0_7cm_7d <= 0.4820,Landslide,0.96996996996997,18
+10,rain_3d_mm <= 63.2500 AND local_relief_m <= 102.5000 AND rain_7d_mm > 56.6500 AND rain_3d_mm <= 54.4500 AND rain_3d_mm > 13.8500 AND rain_max_1h_mm <= 3.1500,Landslide,0.8692810457516339,18
+4,rain_3d_mm <= 63.2500 AND local_relief_m <= 102.5000 AND rain_7d_mm <= 56.6500 AND rain_30d_mm <= 31.7500,Landslide,0.7916666666666666,3
+11,rain_3d_mm <= 63.2500 AND local_relief_m <= 102.5000 AND rain_7d_mm > 56.6500 AND rain_3d_mm <= 54.4500 AND rain_3d_mm > 13.8500 AND rain_max_1h_mm > 3.1500,No landslide,0.3877551020408163,8
+13,rain_3d_mm <= 63.2500 AND local_relief_m > 102.5000,No landslide,0.06148867313915856,30
+5,rain_3d_mm <= 63.2500 AND local_relief_m <= 102.5000 AND rain_7d_mm <= 56.6500 AND rain_30d_mm > 31.7500,No landslide,0.0,18
+8,rain_3d_mm <= 63.2500 AND local_relief_m <= 102.5000 AND rain_7d_mm > 56.6500 AND rain_3d_mm <= 54.4500 AND rain_3d_mm <= 13.8500,No landslide,0.0,4
+12,rain_3d_mm <= 63.2500 AND local_relief_m <= 102.5000 AND rain_7d_mm > 56.6500 AND rain_3d_mm > 54.4500,No landslide,0.0,6
+18,rain_3d_mm > 63.2500 AND elevation_m <= 2450.0000 AND soil_moist_0_7cm_7d > 0.4820 AND soil_moist_0_7cm_7d <= 0.4856,No landslide,0.0,4
+20,rain_3d_mm > 63.2500 AND elevation_m > 2450.0000,No landslide,0.0,3

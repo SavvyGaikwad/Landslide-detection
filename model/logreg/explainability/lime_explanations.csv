@@ -1,0 +1,77 @@
+case,row,rule,weight
+true_positive_most_confident,206,rain_3d_mm > 62.82,0.06321819583329842
+true_positive_most_confident,206,rain_7d_mm > 145.47,0.05359967026462388
+true_positive_most_confident,206,aspect_cos <= -0.52,0.0330971860562255
+true_positive_most_confident,206,rain_1d_mm > 24.28,0.03003288144756734
+true_positive_most_confident,206,rain_mean_intensity_mm_h > 1.01,0.028650793368509248
+true_positive_most_confident,206,rain_max_3h_mm > 8.33,0.027225501647126688
+true_positive_most_confident,206,rain_15d_mm > 306.00,0.024966157360149024
+true_positive_most_confident,206,rain_30d_mm > 592.70,0.02480787236975847
+true_positive_most_confident,206,local_relief_m <= 55.50,0.023484867776660277
+true_positive_most_confident,206,elevation_m <= 546.00,0.02192119150898664
+true_positive_most_confident,206,rain_max_1h_mm > 4.12,0.015595825767361206
+true_positive_most_confident,206,soil_moist_0_7cm > 0.47,0.015045574957760094
+true_positive_most_confident,206,slope_deg <= 11.05,0.01366945550242986
+true_positive_most_confident,206,soil_moist_7_28cm > 0.48,0.013427216423887861
+true_positive_most_confident,206,antecedent_4_30d_mm > 508.10,0.01208936126522201
+true_positive_most_confident,206,soil_moist_0_7cm_7d > 0.47,0.01109443263270027
+true_positive_most_confident,206,-0.81 < aspect_sin <= 0.15,0.004985572358692775
+true_positive_most_confident,206,-0.00 < plan_curvature <= -0.00,0.0021153864934859504
+true_positive_most_confident,206,profile_curvature <= -0.00,-0.001668379336170581
+true_negative_most_confident,370,elevation_m > 1579.75,-0.038961407845428044
+true_negative_most_confident,370,rain_3d_mm <= 15.10,-0.03246055631521268
+true_negative_most_confident,370,rain_7d_mm <= 48.90,-0.030772145236174508
+true_negative_most_confident,370,aspect_cos > 0.78,-0.028470225937652888
+true_negative_most_confident,370,local_relief_m > 108.50,-0.028186153864329724
+true_negative_most_confident,370,soil_moist_0_7cm <= 0.40,-0.019765593204737357
+true_negative_most_confident,370,rain_30d_mm <= 212.00,-0.01887412472897034
+true_negative_most_confident,370,rain_15d_mm <= 111.75,-0.017177471181220854
+true_negative_most_confident,370,soil_moist_7_28cm <= 0.40,-0.017063864629433677
+true_negative_most_confident,370,slope_deg > 25.21,-0.01645768417946562
+true_negative_most_confident,370,soil_moist_0_7cm_7d <= 0.41,-0.015988305616226696
+true_negative_most_confident,370,rain_max_3h_mm <= 1.57,-0.013251563370567942
+true_negative_most_confident,370,2.85 < rain_1d_mm <= 8.80,-0.012953621144754564
+true_negative_most_confident,370,0.12 < rain_mean_intensity_mm_h <= 0.37,-0.012579141969663083
+true_negative_most_confident,370,antecedent_4_30d_mm <= 173.02,-0.009244751848468584
+true_negative_most_confident,370,rain_max_1h_mm <= 0.60,-0.007744249127950097
+true_negative_most_confident,370,-0.81 < aspect_sin <= 0.15,0.0027778422351368228
+true_negative_most_confident,370,-0.00 < plan_curvature <= 0.00,-0.0021157067792338643
+true_negative_most_confident,370,profile_curvature > 0.00,-0.0014070226994424514
+false_positive_worst,379,rain_3d_mm > 62.82,0.06217383854144595
+false_positive_worst,379,rain_7d_mm > 145.47,0.05140754655770441
+false_positive_worst,379,aspect_cos <= -0.52,0.03310320166263789
+false_positive_worst,379,rain_max_3h_mm > 8.33,0.02898700410953279
+false_positive_worst,379,rain_mean_intensity_mm_h > 1.01,0.028458285386589562
+false_positive_worst,379,rain_1d_mm > 24.28,0.026420136970037332
+false_positive_worst,379,local_relief_m <= 55.50,0.02460388112383197
+false_positive_worst,379,elevation_m <= 546.00,0.02333196413995013
+false_positive_worst,379,rain_max_1h_mm > 4.12,0.016304983326451604
+false_positive_worst,379,soil_moist_7_28cm > 0.48,0.014160977452441152
+false_positive_worst,379,soil_moist_0_7cm > 0.47,0.012968574469389224
+false_positive_worst,379,soil_moist_0_7cm_7d > 0.47,0.011921691924401553
+false_positive_worst,379,173.02 < antecedent_4_30d_mm <= 320.95,-0.005170069373848234
+false_positive_worst,379,0.15 < aspect_sin <= 0.61,-0.004279579501695399
+false_positive_worst,379,366.30 < rain_30d_mm <= 592.70,0.003906969592152331
+false_positive_worst,379,11.05 < slope_deg <= 17.34,0.0029345639209089973
+false_positive_worst,379,183.45 < rain_15d_mm <= 306.00,0.0019238573535857125
+false_positive_worst,379,-0.00 < plan_curvature <= 0.00,-0.001626833792132051
+false_positive_worst,379,0.00 < profile_curvature <= 0.00,-0.000317887675855941
+false_negative_worst,470,elevation_m > 1579.75,-0.04145042241656308
+false_negative_worst,470,rain_3d_mm <= 15.10,-0.035122562923014536
+false_negative_worst,470,aspect_cos > 0.78,-0.03424466968679644
+false_negative_worst,470,rain_7d_mm <= 48.90,-0.03407124760717621
+false_negative_worst,470,rain_30d_mm <= 212.00,-0.01897388440499342
+false_negative_worst,470,rain_15d_mm <= 111.75,-0.016762768107293633
+false_negative_worst,470,antecedent_4_30d_mm <= 173.02,-0.014908671714105495
+false_negative_worst,470,1.57 < rain_max_3h_mm <= 4.05,-0.008842956652043127
+false_negative_worst,470,0.15 < aspect_sin <= 0.61,-0.006478063931185866
+false_negative_worst,470,55.50 < local_relief_m <= 81.50,0.006385107970982909
+false_negative_worst,470,0.60 < rain_max_1h_mm <= 2.00,-0.006135584262702285
+false_negative_worst,470,0.42 < soil_moist_7_28cm <= 0.48,0.005350216589283839
+false_negative_worst,470,0.42 < soil_moist_0_7cm_7d <= 0.47,0.004906075951813905
+false_negative_worst,470,8.80 < rain_1d_mm <= 24.28,-0.0036724479937638335
+false_negative_worst,470,0.37 < rain_mean_intensity_mm_h <= 1.01,-0.0034547553863227077
+false_negative_worst,470,17.34 < slope_deg <= 25.21,-0.002871564050363024
+false_negative_worst,470,-0.00 < plan_curvature <= -0.00,0.0019143510537764801
+false_negative_worst,470,0.00 < profile_curvature <= 0.00,0.0006382935458159705
+false_negative_worst,470,0.40 < soil_moist_0_7cm <= 0.42,0.000362899830602108

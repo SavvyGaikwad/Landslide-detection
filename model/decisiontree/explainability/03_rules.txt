@@ -1,0 +1,32 @@
+IF rain_3d_mm > 63.2500 AND elevation_m <= 2450.0000 AND soil_moist_0_7cm_7d > 0.4820 AND soil_moist_0_7cm_7d > 0.4856
+   THEN Landslide (P(landslide)=1.000, samples=4, leaf=19)
+
+IF rain_3d_mm > 63.2500 AND elevation_m <= 2450.0000 AND soil_moist_0_7cm_7d <= 0.4820
+   THEN Landslide (P(landslide)=0.970, samples=18, leaf=16)
+
+IF rain_3d_mm <= 63.2500 AND local_relief_m <= 102.5000 AND rain_7d_mm > 56.6500 AND rain_3d_mm <= 54.4500 AND rain_3d_mm > 13.8500 AND rain_max_1h_mm <= 3.1500
+   THEN Landslide (P(landslide)=0.869, samples=18, leaf=10)
+
+IF rain_3d_mm <= 63.2500 AND local_relief_m <= 102.5000 AND rain_7d_mm <= 56.6500 AND rain_30d_mm <= 31.7500
+   THEN Landslide (P(landslide)=0.792, samples=3, leaf=4)
+
+IF rain_3d_mm <= 63.2500 AND local_relief_m <= 102.5000 AND rain_7d_mm > 56.6500 AND rain_3d_mm <= 54.4500 AND rain_3d_mm > 13.8500 AND rain_max_1h_mm > 3.1500
+   THEN No landslide (P(landslide)=0.388, samples=8, leaf=11)
+
+IF rain_3d_mm <= 63.2500 AND local_relief_m > 102.5000
+   THEN No landslide (P(landslide)=0.061, samples=30, leaf=13)
+
+IF rain_3d_mm <= 63.2500 AND local_relief_m <= 102.5000 AND rain_7d_mm <= 56.6500 AND rain_30d_mm > 31.7500
+   THEN No landslide (P(landslide)=0.000, samples=18, leaf=5)
+
+IF rain_3d_mm <= 63.2500 AND local_relief_m <= 102.5000 AND rain_7d_mm > 56.6500 AND rain_3d_mm <= 54.4500 AND rain_3d_mm <= 13.8500
+   THEN No landslide (P(landslide)=0.000, samples=4, leaf=8)
+
+IF rain_3d_mm <= 63.2500 AND local_relief_m <= 102.5000 AND rain_7d_mm > 56.6500 AND rain_3d_mm > 54.4500
+   THEN No landslide (P(landslide)=0.000, samples=6, leaf=12)
+
+IF rain_3d_mm > 63.2500 AND elevation_m <= 2450.0000 AND soil_moist_0_7cm_7d > 0.4820 AND soil_moist_0_7cm_7d <= 0.4856
+   THEN No landslide (P(landslide)=0.000, samples=4, leaf=18)
+
+IF rain_3d_mm > 63.2500 AND elevation_m > 2450.0000
+   THEN No landslide (P(landslide)=0.000, samples=3, leaf=20)

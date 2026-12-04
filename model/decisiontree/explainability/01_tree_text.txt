@@ -1,0 +1,31 @@
+|--- rain_3d_mm <= 63.25
+|   |--- local_relief_m <= 102.50
+|   |   |--- rain_7d_mm <= 56.65
+|   |   |   |--- rain_30d_mm <= 31.75
+|   |   |   |   |--- weights: [0.76, 2.90] class: 1
+|   |   |   |--- rain_30d_mm >  31.75
+|   |   |   |   |--- weights: [13.74, 0.00] class: 0
+|   |   |--- rain_7d_mm >  56.65
+|   |   |   |--- rain_3d_mm <= 54.45
+|   |   |   |   |--- rain_3d_mm <= 13.85
+|   |   |   |   |   |--- weights: [3.05, 0.00] class: 0
+|   |   |   |   |--- rain_3d_mm >  13.85
+|   |   |   |   |   |--- rain_max_1h_mm <= 3.15
+|   |   |   |   |   |   |--- weights: [3.05, 20.30] class: 1
+|   |   |   |   |   |--- rain_max_1h_mm >  3.15
+|   |   |   |   |   |   |--- weights: [4.58, 2.90] class: 0
+|   |   |   |--- rain_3d_mm >  54.45
+|   |   |   |   |--- weights: [4.58, 0.00] class: 0
+|   |--- local_relief_m >  102.50
+|   |   |--- weights: [22.13, 1.45] class: 0
+|--- rain_3d_mm >  63.25
+|   |--- elevation_m <= 2450.00
+|   |   |--- soil_moist_0_7cm_7d <= 0.48
+|   |   |   |--- weights: [0.76, 24.65] class: 1
+|   |   |--- soil_moist_0_7cm_7d >  0.48
+|   |   |   |--- soil_moist_0_7cm_7d <= 0.49
+|   |   |   |   |--- weights: [3.05, 0.00] class: 0
+|   |   |   |--- soil_moist_0_7cm_7d >  0.49
+|   |   |   |   |--- weights: [0.00, 5.80] class: 1
+|   |--- elevation_m >  2450.00
+|   |   |--- weights: [2.29, 0.00] class: 0

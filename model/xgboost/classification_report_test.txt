@@ -1,0 +1,8 @@
+              precision    recall  f1-score   support
+
+No landslide       0.72      0.89      0.80       325
+   Landslide       0.65      0.37      0.47       175
+
+    accuracy                           0.71       500
+   macro avg       0.69      0.63      0.64       500
+weighted avg       0.70      0.71      0.69       500

@@ -1,0 +1,23 @@
+feature,mean_abs_shap,direction_rho,effect
+rain_7d_mm,0.5885212,0.7050898815759031,higher value -> higher risk
+rain_3d_mm,0.5799129,0.744492784257002,higher value -> higher risk
+lon,0.41015717,-0.7184764244476903,higher value -> lower risk
+local_relief_m,0.27270666,-0.4204934556055251,higher value -> lower risk
+antecedent_4_30d_mm,0.18934388,0.8529862196490522,higher value -> higher risk
+rain_max_1h_mm,0.15233381,0.128121087272815,non-monotonic / weak
+elevation_m,0.1381785,0.0721429219989271,non-monotonic / weak
+lat,0.067618,0.006492196716504314,non-monotonic / weak
+soil_moist_0_7cm_7d,0.055363685,-0.7638378120203778,higher value -> lower risk
+profile_curvature,0.046212725,-0.7405465508662707,higher value -> lower risk
+rain_30d_mm,0.04032211,0.2591674156196758,higher value -> higher risk
+rain_1d_mm,0.035886925,0.45532264875066153,higher value -> higher risk
+plan_curvature,0.033502717,0.18105099850602818,non-monotonic / weak
+soil_moist_7_28cm,0.020707073,0.7584189190228752,higher value -> higher risk
+slope_deg,0.018896723,0.4753601996191981,higher value -> higher risk
+aspect_cos,0.014367207,-0.6937622921608736,higher value -> lower risk
+aspect_sin,0.013889131,0.693768241343376,higher value -> higher risk
+soil_moist_0_7cm,0.006820455,-0.7500223321525431,higher value -> lower risk
+aspect_deg,0.0013496797,0.46757538422014944,higher value -> higher risk
+rain_15d_mm,0.0,,non-monotonic / weak
+rain_mean_intensity_mm_h,0.0,,non-monotonic / weak
+rain_max_3h_mm,0.0,,non-monotonic / weak
