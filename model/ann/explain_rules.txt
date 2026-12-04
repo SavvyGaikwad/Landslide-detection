@@ -1,0 +1,21 @@
+|--- rain_3d_mm <= 63.25
+|   |--- local_relief_m <= 102.50
+|   |   |--- rain_7d_mm <= 56.65
+|   |   |   |--- class: 0
+|   |   |--- rain_7d_mm >  56.65
+|   |   |   |--- class: 0
+|   |--- local_relief_m >  102.50
+|   |   |--- plan_curvature <= -0.01
+|   |   |   |--- class: 0
+|   |   |--- plan_curvature >  -0.01
+|   |   |   |--- class: 0
+|--- rain_3d_mm >  63.25
+|   |--- elevation_m <= 2450.00
+|   |   |--- soil_moist_7_28cm <= 0.48
+|   |   |   |--- class: 1
+|   |   |--- soil_moist_7_28cm >  0.48
+|   |   |   |--- class: 1
+|   |--- elevation_m >  2450.00
+|   |   |--- class: 0
+
+Fidelity: 0.738
