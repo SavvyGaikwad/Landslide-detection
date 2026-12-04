@@ -1,0 +1,15 @@
+|--- antecedent_4_30d_mm <= 180.95
+|   |--- class: 0
+|--- antecedent_4_30d_mm >  180.95
+|   |--- aspect_cos <= 0.22
+|   |   |--- rain_7d_mm <= 86.35
+|   |   |   |--- class: 0
+|   |   |--- rain_7d_mm >  86.35
+|   |   |   |--- class: 1
+|   |--- aspect_cos >  0.22
+|   |   |--- rain_max_1h_mm <= 10.70
+|   |   |   |--- class: 0
+|   |   |--- rain_max_1h_mm >  10.70
+|   |   |   |--- class: 1
+
+Fidelity: 0.75
