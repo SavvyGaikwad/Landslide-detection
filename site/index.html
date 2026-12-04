@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183c31">
+  <meta name="description" content="Explore saved landslide model predictions and evaluation results for Northeast India.">
+  <title>TERRAIN INTELLIGENCE · Landslide Susceptibility Explorer</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://server.arcgisonline.com">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --forest: #183c31;
+      --forest-2: #244b3e;
+      --sage: #718b79;
+      --sage-soft: #e7eee8;
+      --paper: #f3f5f1;
+      --surface: #fff;
+      --surface-muted: #f8faf7;
+      --ink: #26332d;
+      --muted: #748078;
+      --line: #e1e7e1;
+      --risk: #c64b37;
+      --risk-soft: #fbe9e4;
+      --elevated: #df8c33;
+      --stable: #56846b;
+      --stable-soft: #e7f1e9;
+      --unknown: #859087;
+      --shadow: 0 2px 9px rgba(27, 47, 37, .045), 0 12px 30px rgba(27, 47, 37, .025);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--paper);
+      color: var(--ink);
+      font: 13px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, select { font: inherit; }
+    button { color: inherit; }
+    .topbar { background: var(--forest); color: #f5f7f4; }
+    .topbar-inner {
+      max-width: 1800px; min-height: 72px; margin: auto; padding: 0 34px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center;
+      border: 1px solid rgba(231, 240, 233, .26); border-radius: 8px; color: #d3e2d4;
+    }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand-name { font-size: 13px; font-weight: 720; letter-spacing: .12em; white-space: nowrap; }
+    .brand-subtitle { margin-top: 1px; color: #c3d2c8; font-size: 10px; letter-spacing: .025em; }
+    .header-meta { display: flex; align-items: center; justify-content: end; gap: 18px; color: #d0dbd3; font-size: 10px; }
+    .header-meta-item { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+    .status-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #d6ba79; }
+    .top-divider { width: 1px; height: 25px; background: rgba(235, 243, 237, .2); }
+    .page { max-width: 1800px; margin: auto; padding: 23px 34px 38px; }
+    .page-heading {
+      display: flex; align-items: end; justify-content: space-between; gap: 24px;
+      margin: 0 0 17px;
+    }
+    .kicker { color: var(--sage); font-size: 9px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 3px 0 1px; color: var(--ink); font-size: clamp(20px, 2.2vw, 27px); font-weight: 640; letter-spacing: -.035em; }
+    .page-heading p { margin: 0; color: var(--muted); font-size: 11px; }
+    .heading-stats { display: flex; align-items: center; gap: 0; }
+    .heading-stat { min-width: 125px; padding: 0 17px; border-left: 1px solid var(--line); }
+    .heading-stat:first-child { border-left: 0; }
+    .heading-stat-label { color: var(--muted); font-size: 9px; letter-spacing: .045em; text-transform: uppercase; }
+    .heading-stat-value { margin-top: 1px; font-size: 13px; font-weight: 650; }
+    .heading-stat-value em { color: var(--muted); font-size: 10px; font-style: normal; font-weight: 450; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 190px minmax(0, 1fr) 250px;
+      align-items: stretch;
+      gap: 13px;
+    }
+    .panel, .map-panel, .evaluation-card {
+      min-width: 0; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 8px; box-shadow: var(--shadow);
+    }
+    .control-panel, .detail-panel { padding: 15px; }
+    .panel-section + .panel-section { margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--line); }
+    .section-label {
+      margin: 0 0 8px; color: #57665d; font-size: 9px; font-weight: 750;
+      letter-spacing: .1em; text-transform: uppercase;
+    }
+    .section-hint { margin: -4px 0 9px; color: #89938c; font-size: 9px; line-height: 1.5; }
+    .select-wrap { position: relative; }
+    .select-wrap:after {
+      content: ""; position: absolute; top: 12px; right: 12px; width: 7px; height: 7px;
+      border-right: 1.5px solid #728078; border-bottom: 1.5px solid #728078;
+      transform: rotate(45deg); pointer-events: none;
+    }
+    select {
+      width: 100%; min-height: 36px; appearance: none; padding: 8px 31px 8px 10px;
+      border: 1px solid #dce3dc; border-radius: 5px; background: #fff; color: var(--ink);
+      font-size: 11px; outline: none;
+    }
+    select:focus { border-color: #6f8d78; box-shadow: 0 0 0 2px rgba(90, 132, 103, .12); }
+    .model-state {
+      margin-top: 9px; padding: 8px 9px; display: flex; align-items: start; gap: 8px;
+      border: 1px solid #e8ece8; border-radius: 5px; background: var(--surface-muted);
+      color: #69766e; font-size: 9px; line-height: 1.45;
+    }
+    .model-state .state-mark { margin-top: 2px; width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--stable); }
+    .model-state.summary .state-mark { background: var(--elevated); }
+    .filter-select { margin-top: 5px; }
+    .filter-count { margin-top: 7px; color: #7c8880; font-size: 9px; }
+    .filter-count strong { color: var(--ink); font-weight: 650; }
+    .control-note {
+      padding: 10px; border-left: 2px solid #bdcabb; background: #f7f9f6;
+      color: #718078; font-size: 9px; line-height: 1.55;
+    }
+    .map-panel { overflow: hidden; display: flex; flex-direction: column; }
+    .map-heading {
+      min-height: 45px; padding: 0 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .map-heading-title { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 680; }
+    .location-pin { width: 7px; height: 7px; border-radius: 50%; background: var(--forest-2); }
+    .map-heading-sub { color: var(--muted); font-size: 9px; font-weight: 450; }
+    .map-status { display: flex; align-items: center; gap: 8px; color: #68766d; font-size: 9px; white-space: nowrap; }
+    .map-frame { position: relative; min-height: 480px; height: min(67vh, 730px); background: #e4e9e3; }
+    #map { position: absolute; inset: 0; z-index: 1; background: #e4e9e3; }
+    .map-error {
+      position: absolute; z-index: 500; inset: 0; display: none; place-items: center; padding: 28px;
+      background: #e9eee8; color: #46564b; text-align: center;
+    }
+    .map-error.visible { display: grid; }
+    .map-error strong { display: block; margin-bottom: 5px; font-size: 13px; }
+    .map-error p { max-width: 350px; margin: 0; color: #728078; font-size: 11px; }
+    .map-footer {
+      min-height: 41px; padding: 6px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; color: #66746b; font-size: 9px; white-space: nowrap; }
+    .legend-dot { width: 9px; height: 9px; border: 1px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgba(31, 51, 40, .15); }
+    .legend-dot.red { background: var(--risk); }
+    .legend-dot.orange { background: var(--elevated); }
+    .legend-dot.green { background: var(--stable); }
+    .legend-dot.gray { background: var(--unknown); }
+    .zoom-note { color: #849087; font-size: 9px; white-space: nowrap; }
+
+    .detail-panel { display: flex; flex-direction: column; gap: 14px; }
+    .detail-panel.collapsed { align-self: start; gap: 0; }
+    .detail-panel.collapsed #detail-content { display: none; }
+    .panel-toggle {
+      width: 100%; padding: 0 0 9px; display: flex; align-items: center; justify-content: space-between;
+      border: 0; border-bottom: 1px solid var(--line); background: transparent; cursor: pointer; text-align: left;
+    }
+    .panel-toggle span:first-child { color: #57665d; font-size: 9px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .panel-toggle span:last-child { color: #718078; font-size: 9px; }
+    .detail-header { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
+    .detail-header h2 { margin: 0; font-size: 12px; font-weight: 700; }
+    .detail-header p { margin: 3px 0 0; color: var(--muted); font-size: 9px; }
+    .small-badge { padding: 3px 6px; border-radius: 4px; background: var(--sage-soft); color: var(--forest-2); font-size: 8px; font-weight: 700; letter-spacing: .055em; text-transform: uppercase; }
+    .selected-site {
+      padding: 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-muted);
+    }
+    .site-empty { color: #77837a; font-size: 10px; line-height: 1.55; }
+    .site-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 700; }
+    .site-tag { padding: 2px 6px; border-radius: 10px; background: #e9ede9; color: #647168; font-size: 8px; font-weight: 650; white-space: nowrap; }
+    .site-tag.risk { background: var(--risk-soft); color: #a84534; }
+    .site-tag.stable { background: var(--stable-soft); color: #47765a; }
+    .site-tag.elevated { background: #fff0dd; color: #a96519; }
+    .site-grid { margin-top: 9px; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .site-field-label { color: #8a948d; font-size: 8px; text-transform: uppercase; }
+    .site-field-value { margin-top: 1px; color: #36443b; font-size: 9px; font-weight: 600; }
+    .site-model { grid-column: 1 / -1; }
+    .model-summary { padding-top: 12px; border-top: 1px solid var(--line); }
+    .summary-title { margin: 0 0 8px; color: #57665d; font-size: 9px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+    .summary-model-name { margin-bottom: 2px; font-size: 12px; font-weight: 680; }
+    .summary-source { margin-bottom: 9px; color: #7c8880; font-size: 9px; }
+    .summary-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .summary-stat { padding: 8px; border: 1px solid #e8ece8; border-radius: 5px; }
+    .summary-stat-label { color: #7f8a82; font-size: 8px; }
+    .summary-stat-value { margin-top: 1px; font-size: 14px; font-weight: 680; letter-spacing: -.025em; }
+    .prediction-counts { margin-top: 9px; }
+    .prediction-counts-head { display: flex; justify-content: space-between; color: #728078; font-size: 9px; }
+    .prediction-counts-head strong { color: var(--ink); }
+    .count-track { display: flex; height: 6px; margin: 6px 0; overflow: hidden; border-radius: 99px; background: #e9ede9; }
+    .count-track .count-risk { background: var(--risk); }
+    .count-track .count-stable { background: var(--stable); }
+    .count-legend { display: flex; justify-content: space-between; color: #78847b; font-size: 8px; }
+    .geo-facts { padding-top: 11px; border-top: 1px solid var(--line); }
+    .geo-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; color: #7b877e; font-size: 9px; }
+    .geo-row strong { color: #45534a; font-weight: 600; text-align: right; }
+    details.methodology { padding-top: 10px; border-top: 1px solid var(--line); }
+    details.methodology summary { color: #59685e; font-size: 9px; font-weight: 700; cursor: pointer; }
+    details.methodology p { margin: 7px 0 0; color: #78847c; font-size: 9px; line-height: 1.6; }
+
+    .evaluation { margin-top: 15px; }
+    .evaluation-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin: 0 1px 9px; }
+    .evaluation-heading h2 { margin: 0; font-size: 13px; font-weight: 700; }
+    .evaluation-heading p { margin: 2px 0 0; color: var(--muted); font-size: 9px; }
+    .evaluation-source { color: #869188; font-size: 9px; text-align: right; }
+    .metric-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+    .metric-card {
+      padding: 11px 12px 9px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 6px; box-shadow: var(--shadow);
+    }
+    .metric-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #748078; font-size: 9px; }
+    .metric-mark { color: #89978b; font-size: 10px; }
+    .metric-value { margin-top: 4px; color: #293a30; font-size: 21px; font-weight: 680; letter-spacing: -.045em; }
+    .metric-value.unavailable-value { color: #a1aaa3; font-size: 17px; }
+    .metric-track { height: 3px; margin-top: 9px; overflow: hidden; border-radius: 4px; background: #e9eee9; }
+    .metric-track span { display: block; height: 100%; border-radius: inherit; background: #74917c; }
+    .charts-grid { margin-top: 10px; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, .95fr) minmax(360px, 1.5fr); gap: 10px; }
+    .evaluation-card { padding: 13px; }
+    .chart-title { margin: 0; font-size: 10px; font-weight: 700; }
+    .chart-subtitle { margin: 2px 0 11px; color: #859088; font-size: 8px; }
+    .distribution-chart { display: grid; gap: 12px; }
+    .distribution-row-label { display: flex; justify-content: space-between; color: #6e7b72; font-size: 9px; }
+    .distribution-row-label strong { color: #38473d; font-weight: 650; }
+    .stacked-track { display: flex; height: 13px; margin-top: 5px; overflow: hidden; border-radius: 3px; background: #e8ede8; }
+    .stacked-track span { min-width: 0; }
+    .stacked-track .positive { background: var(--risk); }
+    .stacked-track .negative { background: #7c9a83; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 11px; }
+    .chart-legend .legend-item { font-size: 8px; }
+    .matrix-wrap { display: flex; align-items: center; justify-content: center; padding-top: 3px; }
+    .confusion-matrix { border-collapse: separate; border-spacing: 3px; font-size: 8px; }
+    .confusion-matrix th { padding: 4px 6px; color: #7a867d; font-weight: 600; text-align: center; }
+    .confusion-matrix td { width: 62px; height: 45px; border: 1px solid rgba(36, 64, 46, .06); border-radius: 4px; text-align: center; }
+    .confusion-matrix .tn { background: #edf3ee; color: #456a50; }
+    .confusion-matrix .fp { background: #fbefeb; color: #a84c3c; }
+    .confusion-matrix .fn { background: #fcf3e7; color: #a66c29; }
+    .confusion-matrix .tp { background: #f7e3dd; color: #9c3d2d; }
+    .cell-number { display: block; font-size: 14px; font-weight: 700; }
+    .cell-label { display: block; margin-top: 1px; color: #7d8880; font-size: 7px; }
+    .matrix-axes { color: #89948c; font-size: 8px; text-align: center; }
+    .compare-legend { display: flex; gap: 11px; margin: -4px 0 8px; color: #7d8981; font-size: 8px; }
+    .compare-legend b { color: #47574c; font-weight: 650; }
+    .comparison { display: grid; gap: 5px; }
+    .comparison-row {
+      display: grid; grid-template-columns: minmax(88px, 1.05fr) repeat(3, minmax(50px, .75fr));
+      align-items: center; gap: 8px; min-height: 17px;
+    }
+    .comparison-row.selected { font-weight: 700; }
+    .comparison-name { overflow: hidden; color: #59675e; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+    .comparison-row.selected .comparison-name { color: var(--forest); }
+    .comparison-value { position: relative; height: 12px; overflow: hidden; border-radius: 2px; background: #f0f3f0; }
+    .comparison-value span { display: block; height: 100%; border-radius: 2px; background: #9aafa0; }
+    .comparison-row.selected .comparison-value span { background: #567d62; }
+    .comparison-number { position: absolute; top: 0; right: 3px; color: #324238; font-size: 7px; line-height: 12px; }
+    .no-summary { color: #77837a; font-size: 10px; }
+    .research-note {
+      margin-top: 10px; padding: 8px 10px; border: 1px solid #e3e9e3; border-radius: 5px;
+      color: #758178; font-size: 8px; line-height: 1.5;
+    }
+
+    .leaflet-container { color: var(--ink); font: inherit; }
+    .leaflet-control-attribution { font-size: 8px !important; }
+    .leaflet-control-layers { border: 1px solid rgba(35, 57, 43, .14) !important; border-radius: 5px !important; box-shadow: 0 1px 5px rgba(25, 45, 33, .12) !important; }
+    .leaflet-control-layers-expanded { padding: 7px 9px !important; color: #34443a; font-size: 9px; }
+    .leaflet-control-layers label { margin: 3px 0; }
+    .leaflet-control-zoom a, .leaflet-bar a { color: #34483b !important; }
+    .leaflet-control-scale-line { border-color: rgba(42, 59, 47, .7) !important; background: rgba(255,255,255,.82) !important; color: #37463c !important; font-size: 8px !important; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #fff; color: var(--ink); }
+    .leaflet-popup-content { min-width: 190px; margin: 11px 13px; font-size: 10px; }
+    .popup-head { margin-bottom: 7px; font-size: 11px; font-weight: 700; }
+    .popup-line { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; color: #7a867e; }
+    .popup-line strong { color: #3a493f; font-weight: 600; text-align: right; }
+    .popup-risk { color: var(--risk) !important; }
+    .popup-stable { color: var(--stable) !important; }
+    .map-cluster {
+      width: 36px; height: 36px; display: grid; place-items: center;
+      border: 2px solid #fff; border-radius: 50%; background: rgba(36, 75, 58, .92);
+      box-shadow: 0 1px 5px rgba(21, 43, 31, .3); color: #fff; font-size: 10px; font-weight: 700;
+    }
+    .map-cluster.risk { background: rgba(174, 66, 47, .94); }
+    .map-cluster.stable { background: rgba(76, 123, 91, .94); }
+    .map-cluster.mixed { background: rgba(155, 112, 59, .94); }
+    .fullscreen-control {
+      width: 30px; height: 30px; display: grid; place-items: center; border: 0;
+      background: #fff; color: #34483b; cursor: pointer; font-size: 17px;
+    }
+    .fullscreen-control:hover { background: #f3f6f2; }
+    .map-frame:fullscreen { width: 100vw; height: 100vh; min-height: 0; background: #e4e9e3; }
+    .map-frame:fullscreen #map { height: 100%; }
+    @media (max-width: 1280px) {
+      .topbar-inner, .page { padding-right: 22px; padding-left: 22px; }
+      .workspace { grid-template-columns: 205px minmax(0, 1fr) 270px; gap: 10px; }
+      .control-panel, .detail-panel { padding: 12px; }
+      .charts-grid { grid-template-columns: minmax(0, .9fr) minmax(0, .95fr) minmax(310px, 1.35fr); gap: 8px; }
+    }
+    @media (max-width: 1050px) {
+      .header-meta { gap: 10px; }
+      .workspace { grid-template-columns: 205px minmax(0, 1fr); }
+      .map-panel { grid-column: 2; grid-row: 1 / span 2; }
+      .detail-panel { grid-column: 1; grid-row: 2; }
+      .map-frame { min-height: 500px; height: 67vh; }
+      .charts-grid { grid-template-columns: 1fr 1fr; }
+      .comparison-card { grid-column: 1 / -1; }
+      .comparison { grid-template-columns: 1fr 1fr; column-gap: 16px; }
+    }
+    @media (max-width: 700px) {
+      .topbar-inner { min-height: 64px; padding: 0 15px; }
+      .brand-name { font-size: 11px; }
+      .brand-subtitle { max-width: 235px; font-size: 8px; }
+      .header-meta { gap: 6px; font-size: 8px; }
+      .header-meta-item.research-status { display: none; }
+      .top-divider { display: none; }
+      .page { padding: 17px 12px 25px; }
+      .page-heading { align-items: start; flex-direction: column; gap: 12px; }
+      .heading-stats { width: 100%; justify-content: space-between; }
+      .heading-stat { min-width: 0; padding: 0 10px; }
+      .heading-stat:first-child { padding-left: 0; }
+      .heading-stat-label { font-size: 8px; }
+      .heading-stat-value { font-size: 11px; }
+      .workspace { display: flex; flex-direction: column; gap: 9px; }
+      .map-panel { order: 1; }
+      .control-panel { order: 2; }
+      .detail-panel { order: 3; }
+      .control-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .control-panel .panel-section + .panel-section { margin-top: 0; padding-top: 0; border-top: 0; }
+      .control-panel .panel-section:last-child { grid-column: 1 / -1; }
+      .map-frame { min-height: 390px; height: 58vh; }
+      .map-footer { align-items: start; flex-direction: column; gap: 5px; }
+      .legend { gap: 9px; }
+      .legend-item { font-size: 8px; }
+      .map-status { font-size: 8px; }
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .metric-card:last-child { grid-column: 1 / -1; }
+      .charts-grid { grid-template-columns: 1fr; }
+      .comparison-card { grid-column: auto; }
+      .comparison { grid-template-columns: 1fr; }
+      .evaluation-heading { align-items: start; flex-direction: column; gap: 3px; }
+      .evaluation-source { text-align: left; }
+    }
+    @media (max-width: 390px) {
+      .brand-mark { width: 30px; height: 30px; flex-basis: 30px; }
+      .brand-subtitle { max-width: 190px; }
+      .header-meta-item.location-status { display: none; }
+      .control-panel { grid-template-columns: 1fr; }
+      .control-panel .panel-section:last-child { grid-column: auto; }
+      .confusion-matrix td { width: 55px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M3 18.5 9.2 6l3.2 6.1 2.2-4.2L21 18.5H3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="m6.8 18.5 2.4-4.2 2.2 4.2m3-3.1 1.7-2.7 2.6 5.8" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">TERRAIN INTELLIGENCE</span>
+          <span class="brand-subtitle">Landslide Susceptibility &amp; Model Evaluation Platform</span>
+        </span>
+      </div>
+      <div class="header-meta">
+        <span class="header-meta-item location-status"><span aria-hidden="true">⌖</span> Northeast India</span>
+        <span class="top-divider" aria-hidden="true"></span>
+        <span class="header-meta-item research-status"><i class="status-dot"></i> Archived research data</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="page-heading" aria-label="Dataset summary">
+      <div>
+        <div class="kicker">Susceptibility evaluation · Himalayan field region</div>
+        <h1>Model explorer</h1>
+        <p>Compare saved classifier outputs across the shared held-out test set.</p>
+      </div>
+      <div class="heading-stats">
+        <div class="heading-stat"><div class="heading-stat-label">Evaluation sites</div><div class="heading-stat-value"><span id="header-site-count">500</span> <em>locations</em></div></div>
+        <div class="heading-stat"><div class="heading-stat-label">Dataset period</div><div class="heading-stat-value" id="header-date-range">2007–2017</div></div>
+        <div class="heading-stat"><div class="heading-stat-label">Selected model</div><div class="heading-stat-value" id="header-model">XGBoost</div></div>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Landslide model dashboard">
+      <aside class="panel control-panel" aria-label="Map controls">
+        <div class="panel-section">
+          <h2 class="section-label">Model selection</h2>
+          <p class="section-hint">Choose an algorithm with saved test results.</p>
+          <div class="select-wrap"><select id="model-select" aria-label="Select model algorithm"></select></div>
+          <div class="model-state" id="model-state"><i class="state-mark"></i><span id="model-state-text"></span></div>
+        </div>
+        <div class="panel-section">
+          <h2 class="section-label">Location filter</h2>
+          <label class="section-hint" for="site-filter">Filter visible test locations</label>
+          <div class="select-wrap"><select class="filter-select" id="site-filter" aria-label="Filter map locations">
+            <option value="all">All evaluation locations</option>
+            <option value="predicted-risk">Predicted landslide</option>
+            <option value="predicted-stable">Predicted stable</option>
+            <option value="observed-risk">Observed landslide</option>
+          </select></div>
+          <div class="filter-count"><strong id="visible-count">500</strong> of 500 locations visible</div>
+        </div>
+        <div class="panel-section">
+          <h2 class="section-label">Map layers</h2>
+          <p class="section-hint">Basemap control is on the map. Choose terrain, imagery, or streets.</p>
+          <div class="control-note">Terrain is the default view. Satellite imagery is an optional reference layer; the markers and scores remain the held-out research data.</div>
+        </div>
+      </aside>
+
+      <section class="map-panel" aria-label="Interactive map of Northeast India">
+        <div class="map-heading">
+          <div class="map-heading-title"><i class="location-pin"></i> Northeast India <span class="map-heading-sub">· held-out evaluation sites</span></div>
+          <div class="map-status"><span id="visible-sites-label">500 locations</span><span aria-hidden="true">·</span><span id="basemap-status">Terrain basemap</span></div>
+        </div>
+        <div class="map-frame" id="map-frame">
+          <div id="map" role="application" aria-label="Interactive terrain map with landslide test locations"></div>
+          <div id="map-error" class="map-error" role="status">
+            <div><strong>Interactive basemap unavailable</strong><p>Connect to the internet to load map tiles and the Leaflet map library. Prediction data and model evaluation remain available below.</p></div>
+          </div>
+        </div>
+        <div class="map-footer">
+          <div class="legend" aria-label="Prediction marker legend">
+            <span class="legend-item"><i class="legend-dot red"></i> Predicted landslide</span>
+            <span class="legend-item"><i class="legend-dot orange"></i> Probability ≥ 0.80</span>
+            <span class="legend-item"><i class="legend-dot green"></i> Predicted stable</span>
+            <span class="legend-item"><i class="legend-dot gray"></i> Point result unavailable</span>
+          </div>
+          <span class="zoom-note">Zoom in to inspect individual sites · click a site for details</span>
+        </div>
+      </section>
+
+      <aside class="panel detail-panel" id="detail-panel" aria-label="Selected location and model details">
+        <button class="panel-toggle" id="detail-toggle" type="button" aria-expanded="true" aria-controls="detail-content">
+          <span>Location &amp; model details</span><span id="detail-toggle-label">Collapse</span>
+        </button>
+        <div id="detail-content">
+        <div>
+          <div class="detail-header">
+            <div><h2>Selected location</h2><p id="selected-site-subtitle">Click a mapped point to inspect it</p></div>
+            <span class="small-badge" id="site-id-badge">No site</span>
+          </div>
+          <div class="selected-site" id="selected-site-card" style="margin-top:9px">
+            <div class="site-empty">Choose an individual location on the map to view its coordinates, observed label, model prediction, and probability when available.</div>
+          </div>
+        </div>
+
+        <div class="model-summary">
+          <h3 class="summary-title">Selected model</h3>
+          <div class="summary-model-name" id="detail-model-name">XGBoost</div>
+          <div class="summary-source" id="detail-model-source"></div>
+          <div class="summary-stats">
+            <div class="summary-stat"><div class="summary-stat-label">Accuracy</div><div class="summary-stat-value" id="summary-accuracy">—</div></div>
+            <div class="summary-stat"><div class="summary-stat-label">ROC-AUC</div><div class="summary-stat-value" id="summary-auc">—</div></div>
+          </div>
+          <div class="prediction-counts">
+            <div class="prediction-counts-head"><span>Prediction distribution</span><strong id="predicted-total">—</strong></div>
+            <div class="count-track"><span class="count-risk" id="risk-count-bar"></span><span class="count-stable" id="stable-count-bar"></span></div>
+            <div class="count-legend"><span id="risk-count-label">— predicted landslide</span><span id="stable-count-label">— stable</span></div>
+          </div>
+        </div>
+
+        <div class="geo-facts">
+          <h3 class="summary-title">Study area &amp; data</h3>
+          <div class="geo-row"><span>Region</span><strong>Northeast India</strong></div>
+          <div class="geo-row"><span>Latitude</span><strong id="coverage-lat">—</strong></div>
+          <div class="geo-row"><span>Longitude</span><strong id="coverage-lon">—</strong></div>
+          <div class="geo-row"><span>Evaluation cohort</span><strong>Synthetic held-out test</strong></div>
+          <div class="geo-row"><span>Observed events</span><strong id="observed-total">—</strong></div>
+        </div>
+
+        <details class="methodology">
+          <summary>Methodology &amp; limitations</summary>
+          <p>Sites and labels come from the project’s shared synthetic test set. Metrics are recalculated from saved per-site predictions where exported; for models without per-site files, the saved test summary and confusion matrix are shown. Historical research results only — this explorer is not a real-time monitoring or operational early-warning system.</p>
+        </details>
+        </div>
+      </aside>
+    </section>
+
+    <section class="evaluation" aria-label="Model evaluation">
+      <div class="evaluation-heading">
+        <div><h2>Evaluation &amp; model comparison</h2><p id="evaluation-caption">Held-out test metrics for the selected algorithm</p></div>
+        <div class="evaluation-source" id="evaluation-source"></div>
+      </div>
+      <div class="metric-grid" id="metric-grid"></div>
+
+      <div class="charts-grid">
+        <article class="evaluation-card">
+          <h3 class="chart-title">Observed vs predicted distribution</h3>
+          <p class="chart-subtitle">Counts across the 500 evaluation labels</p>
+          <div id="distribution-chart" class="distribution-chart"></div>
+          <div class="chart-legend">
+            <span class="legend-item"><i class="legend-dot red"></i> Landslide</span>
+            <span class="legend-item"><i class="legend-dot green"></i> Stable / no landslide</span>
+          </div>
+        </article>
+
+        <article class="evaluation-card">
+          <h3 class="chart-title">Confusion matrix</h3>
+          <p class="chart-subtitle">Rows: observed · columns: predicted</p>
+          <div class="matrix-wrap" id="matrix-wrap"></div>
+        </article>
+
+        <article class="evaluation-card comparison-card">
+          <h3 class="chart-title">Model comparison</h3>
+          <p class="chart-subtitle">Test-set metrics · select a row from the algorithm menu to inspect it</p>
+          <div class="compare-legend"><span><b>ACC</b> accuracy</span><span><b>F1</b> F1-score</span><span><b>AUC</b> ROC-AUC</span></div>
+          <div id="model-comparison" class="comparison"></div>
+          <div class="research-note">Scores for models with exported per-location predictions are recalculated from those 500 rows. For the other algorithms, published model test summaries are used; their site-level predictions are unavailable and are not inferred.</div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="./predictions.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const source = window.LANDSLIDE_DATA;
+      const models = [
+        { id: "ann", name: "Artificial Neural Network", short: "ANN", prediction: null },
+        { id: "catboost", name: "CatBoost", short: "CatBoost", prediction: "catboost" },
+        { id: "decisiontree", name: "Decision Tree", short: "Decision Tree", prediction: "decisiontree" },
+        { id: "gaussiann", name: "Gaussian Naive Bayes", short: "Gaussian NB", prediction: null },
+        { id: "knn", name: "K-Nearest Neighbors", short: "KNN", prediction: null },
+        { id: "lda", name: "Linear Discriminant Analysis", short: "LDA", prediction: null },
+        { id: "lightgbm", name: "LightGBM", short: "LightGBM", prediction: "lightgbm" },
+        { id: "logreg", name: "Logistic Regression", short: "Logistic Regression", prediction: "logreg" },
+        { id: "randomforest", name: "Random Forest", short: "Random Forest", prediction: "randomforest" },
+        { id: "svm", name: "Support Vector Machine", short: "SVM", prediction: null },
+        { id: "xgboost", name: "XGBoost", short: "XGBoost", prediction: "xgboost" }
+      ];
+      const metricDefinitions = [
+        ["accuracy", "Accuracy", "Correct classifications"],
+        ["precision", "Precision", "Positive predictive value"],
+        ["recall", "Recall", "Landslides identified"],
+        ["f1", "F1-score", "Precision–recall balance"],
+        ["roc_auc", "ROC-AUC", "Ranking discrimination"]
+      ];
+      const colors = { risk: "#c64b37", elevated: "#df8c33", stable: "#56846b", unknown: "#859087" };
+      const modelSelect = document.getElementById("model-select");
+      const filterSelect = document.getElementById("site-filter");
+      const mapError = document.getElementById("map-error");
+      let map = null;
+      let markerLayer = null;
+      let currentModel = null;
+      let currentResults = null;
+
+      if (!source || !Array.isArray(source.points) || source.points.length !== 500) {
+        mapError.classList.add("visible");
+        mapError.querySelector("strong").textContent = "Evaluation dataset could not be loaded";
+        mapError.querySelector("p").textContent = "The expected 500-site prediction dataset is missing or incomplete. Check the site/predictions.js asset.";
+        document.getElementById("header-site-count").textContent = "Unavailable";
+        return;
+      }
+
+      function calculateMetrics(predictions) {
+        let tp = 0, fp = 0, fn = 0, tn = 0;
+        const ranked = [];
+        predictions.forEach((prediction, index) => {
+          const actual = Number(source.points[index].actual);
+          const predicted = Number(prediction.label);
+          if (actual && predicted) tp++;
+          else if (!actual && predicted) fp++;
+          else if (actual && !predicted) fn++;
+          else tn++;
+          ranked.push({ score: Number(prediction.score), actual });
+        });
+        const positives = tp + fn;
+        const negatives = tn + fp;
+        ranked.sort((a, b) => a.score - b.score);
+        let rankSum = 0;
+        for (let start = 0; start < ranked.length;) {
+          let end = start + 1;
+          while (end < ranked.length && ranked[end].score === ranked[start].score) end++;
+          const averageRank = ((start + 1) + end) / 2;
+          for (let i = start; i < end; i++) if (ranked[i].actual) rankSum += averageRank;
+          start = end;
+        }
+        return {
+          accuracy: (tp + tn) / predictions.length,
+          precision: tp / (tp + fp) || 0,
+          recall: tp / positives || 0,
+          f1: 2 * tp / (2 * tp + fp + fn) || 0,
+          roc_auc: positives && negatives ? (rankSum - positives * (positives + 1) / 2) / (positives * negatives) : 0,
+          confusion_matrix: [[tn, fp], [fn, tp]],
+          predictedRisk: tp + fp,
+          predictedStable: tn + fn,
+          observedRisk: positives,
+          observedStable: negatives,
+          pointLevel: true
+        };
+      }
+
+      function getResults(model) {
+        const predictions = model.prediction && source.predictions ? source.predictions[model.prediction] : null;
+        if (Array.isArray(predictions) && predictions.length === source.points.length) {
+          return { predictions, metrics: calculateMetrics(predictions), pointLevel: true };
+        }
+        const summary = source.summaryMetrics && source.summaryMetrics[model.id];
+        if (!summary) return { predictions: null, metrics: null, pointLevel: false };
+        const matrix = summary.confusion_matrix;
+        if (!Array.isArray(matrix) || matrix.length !== 2 || matrix[0].length !== 2 || matrix[1].length !== 2) {
+          return { predictions: null, metrics: null, pointLevel: false };
+        }
+        const tn = Number(matrix[0][0]), fp = Number(matrix[0][1]);
+        const fn = Number(matrix[1][0]), tp = Number(matrix[1][1]);
+        const total = tn + fp + fn + tp;
+        return {
+          predictions: null,
+          pointLevel: false,
+          metrics: {
+            accuracy: total ? (tn + tp) / total : 0,
+            precision: tp / (tp + fp) || 0,
+            recall: tp / (tp + fn) || 0,
+            f1: 2 * tp / (2 * tp + fp + fn) || 0,
+            roc_auc: Number(summary.roc_auc),
+            confusion_matrix: [[tn, fp], [fn, tp]],
+            predictedRisk: tp + fp,
+            predictedStable: tn + fn,
+            observedRisk: tp + fn,
+            observedStable: tn + fp
+          }
+        };
+      }
+
+      function createBaseMaps() {
+        const topo = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 19,
+          attribution: "Tiles &copy; Esri, HERE, Garmin, Intermap, increment P Corp., GEBCO, USGS, FAO, NPS, NRCAN, GeoBase, IGN, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), (c) OpenStreetMap contributors, and the GIS User Community"
+        });
+        const imagery = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 19,
+          attribution: "Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+        });
+        const streets = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap contributors"
+        });
+        return { topo, imagery, streets };
+      }
+
+      function createFullscreenControl() {
+        const Fullscreen = L.Control.extend({
+          options: { position: "topright" },
+          onAdd() {
+            const container = L.DomUtil.create("div", "leaflet-bar");
+            const button = L.DomUtil.create("button", "fullscreen-control", container);
+            button.type = "button";
+            button.title = "Toggle map fullscreen";
+            button.setAttribute("aria-label", "Toggle map fullscreen");
+            button.textContent = "⛶";
+            L.DomEvent.disableClickPropagation(container);
+            L.DomEvent.on(button, "click", () => {
+              const target = document.getElementById("map-frame");
+              if (!document.fullscreenElement && target.requestFullscreen) target.requestFullscreen();
+              else if (document.exitFullscreen) document.exitFullscreen();
+              setTimeout(() => map.invalidateSize(), 120);
+            });
+            return container;
+          }
+        });
+        map.addControl(new Fullscreen());
+      }
+
+      function initMap() {
+        if (!window.L) {
+          mapError.classList.add("visible");
+          return;
+        }
+        map = L.map("map", { zoomControl: true, scrollWheelZoom: false, preferCanvas: true, minZoom: 4, maxZoom: 18 });
+        const layers = createBaseMaps();
+        layers.topo.addTo(map);
+        L.control.layers(
+          { "Terrain / topographic": layers.topo, "Satellite imagery": layers.imagery, "Street map": layers.streets },
+          null,
+          { collapsed: true, position: "topright" }
+        ).addTo(map);
+        L.control.scale({ imperial: false, position: "bottomleft", maxWidth: 110 }).addTo(map);
+        createFullscreenControl();
+        markerLayer = L.layerGroup().addTo(map);
+        const bounds = L.latLngBounds(source.points.map(point => [Number(point.lat), Number(point.lon)]));
+        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6 });
+        map.on("zoomend", renderMapPoints);
+        map.on("baselayerchange", event => {
+          document.getElementById("basemap-status").textContent =
+            event.name === "Satellite imagery" ? "Satellite imagery" :
+            event.name === "Street map" ? "Street map" : "Terrain basemap";
+        });
+        map.on("tileerror", () => {
+          document.getElementById("basemap-status").textContent = "Basemap tile unavailable";
+        });
+        setTimeout(() => map.invalidateSize(), 120);
+      }
+
+      function selectedFilterIncludes(index) {
+        const filter = filterSelect.value;
+        const point = source.points[index];
+        const prediction = currentResults.predictions && currentResults.predictions[index];
+        if (filter === "observed-risk") return Number(point.actual) === 1;
+        if (filter === "predicted-risk") return prediction && Number(prediction.label) === 1;
+        if (filter === "predicted-stable") return prediction && Number(prediction.label) === 0;
+        return true;
+      }
+
+      function markerColor(prediction) {
+        if (!prediction) return colors.unknown;
+        if (Number(prediction.label) === 0) return colors.stable;
+        if (Number.isFinite(Number(prediction.score)) && Number(prediction.score) >= 0.8) return colors.elevated;
+        return colors.risk;
+      }
+
+      function buildPopup(index) {
+        const point = source.points[index];
+        const prediction = currentResults.predictions && currentResults.predictions[index];
+        const root = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "popup-head";
+        title.textContent = `Evaluation site ${String(index + 1).padStart(3, "0")}`;
+        root.appendChild(title);
+        const rows = [
+          ["Latitude", `${Number(point.lat).toFixed(5)}°`],
+          ["Longitude", `${Number(point.lon).toFixed(5)}°`],
+          ["Observed", Number(point.actual) ? "Landslide" : "No landslide"],
+          ["Prediction", prediction ? (Number(prediction.label) ? "Landslide" : "Stable") : "Unavailable"],
+          ["Probability", prediction && Number.isFinite(Number(prediction.score)) ? `${(Number(prediction.score) * 100).toFixed(1)}%` : "Unavailable"],
+          ["Algorithm", currentModel.name]
+        ];
+        rows.forEach(([label, value], rowIndex) => {
+          const row = document.createElement("div");
+          row.className = "popup-line";
+          const key = document.createElement("span");
+          key.textContent = label;
+          const data = document.createElement("strong");
+          data.textContent = value;
+          if (rowIndex === 3 && prediction) data.classList.add(Number(prediction.label) ? "popup-risk" : "popup-stable");
+          row.append(key, data);
+          root.appendChild(row);
+        });
+        return root;
+      }
+
+      function renderSelectedSite(index) {
+        const card = document.getElementById("selected-site-card");
+        if (index === null || index === undefined) {
+          document.getElementById("selected-site-subtitle").textContent = "Click a mapped point to inspect it";
+          document.getElementById("site-id-badge").textContent = "No site";
+          card.innerHTML = '<div class="site-empty">Choose an individual location on the map to view its coordinates, observed label, model prediction, and probability when available.</div>';
+          return;
+        }
+        const point = source.points[index];
+        const prediction = currentResults.predictions && currentResults.predictions[index];
+        const predicted = prediction ? Number(prediction.label) : null;
+        const probability = prediction && Number.isFinite(Number(prediction.score)) ? Number(prediction.score) : null;
+        const state = predicted === null ? "Prediction unavailable" : predicted ? (probability !== null && probability >= .8 ? "Elevated probability" : "Predicted landslide") : "Predicted stable";
+        const tagClass = predicted === null ? "" : predicted ? (probability !== null && probability >= .8 ? "elevated" : "risk") : "stable";
+        document.getElementById("selected-site-subtitle").textContent = "Held-out sample · location detail";
+        document.getElementById("site-id-badge").textContent = `Site ${String(index + 1).padStart(3, "0")}`;
+        card.innerHTML = `
+          <div class="site-title"><span>Evaluation site ${String(index + 1).padStart(3, "0")}</span><span class="site-tag ${tagClass}">${state}</span></div>
+          <div class="site-grid">
+            <div><div class="site-field-label">Latitude</div><div class="site-field-value">${Number(point.lat).toFixed(5)}° N</div></div>
+            <div><div class="site-field-label">Longitude</div><div class="site-field-value">${Number(point.lon).toFixed(5)}° E</div></div>
+            <div><div class="site-field-label">Observed label</div><div class="site-field-value">${Number(point.actual) ? "Landslide" : "No landslide"}</div></div>
+            <div><div class="site-field-label">Prediction score</div><div class="site-field-value">${probability === null ? "Unavailable" : `${(probability * 100).toFixed(1)}%`}</div></div>
+            <div class="site-model"><div class="site-field-label">Selected algorithm</div><div class="site-field-value">${currentModel.name}</div></div>
+          </div>`;
+      }
+
+      function visiblePointIndexes() {
+        const result = [];
+        for (let index = 0; index < source.points.length; index++) {
+          if (selectedFilterIncludes(index)) result.push(index);
+        }
+        return result;
+      }
+
+      function colorForGroup(indexes) {
+        if (!currentResults.predictions) return "mixed";
+        let risk = 0, stable = 0;
+        indexes.forEach(index => {
+          if (Number(currentResults.predictions[index].label)) risk++;
+          else stable++;
+        });
+        if (risk > stable) return "risk";
+        if (stable > risk) return "stable";
+        return "mixed";
+      }
+
+      function makeIndividualMarker(index) {
+        const point = source.points[index];
+        const prediction = currentResults.predictions && currentResults.predictions[index];
+        const marker = L.circleMarker([Number(point.lat), Number(point.lon)], {
+          radius: 5,
+          color: "#fff",
+          weight: 1.35,
+          opacity: .98,
+          fillColor: markerColor(prediction),
+          fillOpacity: .92
+        });
+        marker.bindPopup(buildPopup(index), { closeButton: true, maxWidth: 260 });
+        marker.on("click", () => renderSelectedSite(index));
+        markerLayer.addLayer(marker);
+      }
+
+      function makeCluster(indexes) {
+        const members = indexes.map(index => source.points[index]);
+        const lat = members.reduce((sum, point) => sum + Number(point.lat), 0) / members.length;
+        const lon = members.reduce((sum, point) => sum + Number(point.lon), 0) / members.length;
+        const kind = colorForGroup(indexes);
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="map-cluster ${kind}">${indexes.length}</div>`,
+          iconSize: [36, 36],
+          iconAnchor: [18, 18]
+        });
+        const cluster = L.marker([lat, lon], { icon, keyboard: true, title: `${indexes.length} evaluation locations` });
+        cluster.on("click", () => {
+          const clusterBounds = L.latLngBounds(members.map(point => [Number(point.lat), Number(point.lon)]));
+          map.fitBounds(clusterBounds, { padding: [42, 42], maxZoom: 10 });
+        });
+        markerLayer.addLayer(cluster);
+      }
+
+      function renderMapPoints() {
+        if (!map || !markerLayer || !currentResults) return;
+        markerLayer.clearLayers();
+        const indexes = visiblePointIndexes();
+        const shouldCluster = map.getZoom() < 8;
+        document.getElementById("visible-count").textContent = indexes.length;
+        document.getElementById("visible-sites-label").textContent = `${indexes.length} ${indexes.length === 1 ? "location" : "locations"}`;
+        if (!shouldCluster) {
+          indexes.forEach(makeIndividualMarker);
+          return;
+        }
+        const buckets = new Map();
+        const zoom = map.getZoom();
+        indexes.forEach(index => {
+          const point = source.points[index];
+          const projected = map.project([Number(point.lat), Number(point.lon)], zoom);
+          const key = `${Math.floor(projected.x / 44)}:${Math.floor(projected.y / 44)}`;
+          if (!buckets.has(key)) buckets.set(key, []);
+          buckets.get(key).push(index);
+        });
+        buckets.forEach(group => group.length > 1 ? makeCluster(group) : makeIndividualMarker(group[0]));
+      }
+
+      function renderMetrics(metrics) {
+        const root = document.getElementById("metric-grid");
+        if (!metrics) {
+          root.innerHTML = metricDefinitions.map(([, label, detail]) => `
+            <article class="metric-card"><div class="metric-head"><span>${label}</span><span class="metric-mark">—</span></div>
+            <div class="metric-value unavailable-value">Unavailable</div><div class="metric-track"><span style="width:0"></span></div></article>`).join("");
+          return;
+        }
+        root.innerHTML = metricDefinitions.map(([key, label, detail]) => {
+          const value = Number(metrics[key]);
+          const valid = Number.isFinite(value);
+          return `<article class="metric-card">
+            <div class="metric-head"><span>${label}</span><span class="metric-mark" title="${detail}">ⓘ</span></div>
+            <div class="metric-value">${valid ? `${(value * 100).toFixed(1)}%` : "Unavailable"}</div>
+            <div class="metric-track"><span style="width:${valid ? Math.max(0, Math.min(100, value * 100)) : 0}%"></span></div>
+          </article>`;
+        }).join("");
+      }
+
+      function renderDistribution(metrics) {
+        const root = document.getElementById("distribution-chart");
+        if (!metrics) {
+          root.innerHTML = '<div class="no-summary">Distribution unavailable for this model.</div>';
+          return;
+        }
+        const total = metrics.observedRisk + metrics.observedStable;
+        const actualRisk = metrics.observedRisk;
+        const predictedRisk = metrics.predictedRisk;
+        root.innerHTML = `
+          <div>
+            <div class="distribution-row-label"><span>Observed labels</span><strong>${actualRisk} landslide · ${metrics.observedStable} stable</strong></div>
+            <div class="stacked-track" role="img" aria-label="${actualRisk} observed landslides and ${metrics.observedStable} observed stable locations">
+              <span class="positive" style="width:${actualRisk / total * 100}%"></span><span class="negative" style="width:${metrics.observedStable / total * 100}%"></span></div>
+          </div>
+          <div>
+            <div class="distribution-row-label"><span>Model predictions</span><strong>${predictedRisk} landslide · ${metrics.predictedStable} stable</strong></div>
+            <div class="stacked-track" role="img" aria-label="${predictedRisk} predicted landslides and ${metrics.predictedStable} predicted stable locations">
+              <span class="positive" style="width:${predictedRisk / total * 100}%"></span><span class="negative" style="width:${metrics.predictedStable / total * 100}%"></span></div>
+          </div>`;
+      }
+
+      function renderConfusionMatrix(metrics) {
+        const root = document.getElementById("matrix-wrap");
+        if (!metrics || !metrics.confusion_matrix) {
+          root.innerHTML = '<div class="no-summary">Confusion matrix unavailable.</div>';
+          return;
+        }
+        const [[tn, fp], [fn, tp]] = metrics.confusion_matrix;
+        root.innerHTML = `
+          <table class="confusion-matrix" aria-label="Confusion matrix, rows observed labels, columns predicted labels">
+            <thead><tr><th></th><th colspan="2">Predicted</th></tr><tr><th>Observed</th><th>Stable</th><th>Landslide</th></tr></thead>
+            <tbody><tr><th>Stable</th><td class="tn"><span class="cell-number">${tn}</span><span class="cell-label">True negative</span></td><td class="fp"><span class="cell-number">${fp}</span><span class="cell-label">False positive</span></td></tr>
+            <tr><th>Landslide</th><td class="fn"><span class="cell-number">${fn}</span><span class="cell-label">False negative</span></td><td class="tp"><span class="cell-number">${tp}</span><span class="cell-label">True positive</span></td></tr></tbody>
+          </table>`;
+      }
+
+      function getComparisonMetrics(model) {
+        return getResults(model).metrics;
+      }
+
+      function renderComparison() {
+        const root = document.getElementById("model-comparison");
+        root.innerHTML = models.map(model => {
+          const metrics = getComparisonMetrics(model);
+          if (!metrics) return `<div class="comparison-row"><span class="comparison-name">${model.name}</span><span class="no-summary">Unavailable</span></div>`;
+          const values = [["accuracy", "ACC"], ["f1", "F1"], ["roc_auc", "AUC"]];
+          return `<div class="comparison-row ${model.id === currentModel.id ? "selected" : ""}" title="${model.name}: Accuracy ${(metrics.accuracy * 100).toFixed(1)}%, F1 ${(metrics.f1 * 100).toFixed(1)}%, ROC-AUC ${(metrics.roc_auc * 100).toFixed(1)}%">
+            <span class="comparison-name">${model.short}</span>
+            ${values.map(([key]) => `<span class="comparison-value"><span style="width:${Math.max(0, Math.min(100, Number(metrics[key]) * 100))}%"></span><i class="comparison-number">${(Number(metrics[key]) * 100).toFixed(0)}</i></span>`).join("")}
+          </div>`;
+        }).join("");
+      }
+
+      function updateModel(model) {
+        currentModel = model;
+        currentResults = getResults(model);
+        document.getElementById("header-model").textContent = model.name;
+        document.getElementById("detail-model-name").textContent = model.name;
+        document.getElementById("model-state").classList.toggle("summary", !currentResults.pointLevel);
+        document.getElementById("model-state-text").textContent = currentResults.pointLevel
+          ? "500 saved per-location predictions · probability scores available"
+          : "Saved test metrics available · individual prediction rows not exported";
+        document.getElementById("detail-model-source").textContent = currentResults.pointLevel
+          ? "Scores recalculated from saved point predictions"
+          : "Metrics and confusion matrix from the saved test report";
+        document.getElementById("evaluation-caption").textContent = `${model.name} · held-out test set · 500 evaluation locations`;
+        document.getElementById("evaluation-source").textContent = currentResults.pointLevel
+          ? "Recalculated from point-level predictions"
+          : "Saved test summary · point-level results unavailable";
+
+        renderSelectedSite(null);
+        renderMetrics(currentResults.metrics);
+        renderDistribution(currentResults.metrics);
+        renderConfusionMatrix(currentResults.metrics);
+
+        const metrics = currentResults.metrics;
+        document.getElementById("summary-accuracy").textContent = metrics ? `${(metrics.accuracy * 100).toFixed(1)}%` : "—";
+        document.getElementById("summary-auc").textContent = metrics ? `${(metrics.roc_auc * 100).toFixed(1)}%` : "—";
+        document.getElementById("predicted-total").textContent = metrics ? `${metrics.predictedRisk + metrics.predictedStable} sites` : "Unavailable";
+        const total = metrics ? metrics.predictedRisk + metrics.predictedStable : 0;
+        document.getElementById("risk-count-bar").style.width = total ? `${metrics.predictedRisk / total * 100}%` : "0";
+        document.getElementById("stable-count-bar").style.width = total ? `${metrics.predictedStable / total * 100}%` : "0";
+        document.getElementById("risk-count-label").textContent = metrics ? `${metrics.predictedRisk} predicted landslide` : "Unavailable";
+        document.getElementById("stable-count-label").textContent = metrics ? `${metrics.predictedStable} stable` : "";
+
+        const hasPredictions = currentResults.pointLevel;
+        Array.from(filterSelect.options).forEach(option => {
+          option.disabled = option.value.startsWith("predicted-") && !hasPredictions;
+        });
+        if (!hasPredictions && filterSelect.value.startsWith("predicted-")) filterSelect.value = "all";
+        renderMapPoints();
+        renderComparison();
+      }
+
+      function validatePredictionData() {
+        if (!source.points.every(point => Number.isFinite(Number(point.lat)) && Number.isFinite(Number(point.lon)) && [0, 1].includes(Number(point.actual)))) {
+          throw new Error("One or more test locations have invalid coordinates or observed labels.");
+        }
+        models.forEach(model => {
+          if (!model.prediction) return;
+          const rows = source.predictions && source.predictions[model.prediction];
+          if (!Array.isArray(rows) || rows.length !== source.points.length) throw new Error(`${model.name} does not have 500 prediction rows.`);
+        });
+      }
+
+      function initialize() {
+        try {
+          validatePredictionData();
+        } catch (error) {
+          mapError.classList.add("visible");
+          mapError.querySelector("strong").textContent = "Prediction data validation failed";
+          mapError.querySelector("p").textContent = error.message;
+          document.getElementById("evaluation-source").textContent = error.message;
+          return;
+        }
+
+        const dates = source.points.map(point => point.date).filter(Boolean).sort();
+        const latitudes = source.points.map(point => Number(point.lat));
+        const longitudes = source.points.map(point => Number(point.lon));
+        const observed = source.points.reduce((count, point) => count + Number(point.actual), 0);
+        document.getElementById("header-site-count").textContent = source.points.length;
+        document.getElementById("header-date-range").textContent = dates.length
+          ? `${dates[0].slice(0, 4)}–${dates[dates.length - 1].slice(0, 4)}` : "Test set";
+        document.getElementById("coverage-lat").textContent = `${Math.min(...latitudes).toFixed(2)}°–${Math.max(...latitudes).toFixed(2)}° N`;
+        document.getElementById("coverage-lon").textContent = `${Math.min(...longitudes).toFixed(2)}°–${Math.max(...longitudes).toFixed(2)}° E`;
+        document.getElementById("observed-total").textContent = `${observed} landslide labels / ${source.points.length} sites`;
+
+        models.forEach(model => {
+          const option = document.createElement("option");
+          option.value = model.id;
+          option.textContent = model.name;
+          modelSelect.appendChild(option);
+        });
+        modelSelect.value = "xgboost";
+        initMap();
+        modelSelect.addEventListener("change", () => updateModel(models.find(model => model.id === modelSelect.value)));
+        filterSelect.addEventListener("change", renderMapPoints);
+        document.getElementById("detail-toggle").addEventListener("click", event => {
+          const button = event.currentTarget;
+          const expanded = button.getAttribute("aria-expanded") === "true";
+          button.setAttribute("aria-expanded", String(!expanded));
+          button.querySelector("#detail-toggle-label").textContent = expanded ? "Expand" : "Collapse";
+          document.getElementById("detail-panel").classList.toggle("collapsed", expanded);
+        });
+        document.addEventListener("fullscreenchange", () => { if (map) setTimeout(() => map.invalidateSize(), 120); });
+        updateModel(models.find(model => model.id === modelSelect.value));
+      }
+
+      initialize();
+    })();
+  </script>
+</body>
+</html>
